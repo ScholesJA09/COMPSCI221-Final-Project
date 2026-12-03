@@ -90,19 +90,47 @@ namespace COMPSCI221_Final_Project
             });
         }
 
-        static void PrintDeveloper()
+        static void PrintDeveloper(List<VideoGame> videoGames)
         {
+            Console.WriteLine("Available Developers: ");
 
+            List<string> developers = new List<string>();
+
+            foreach(VideoGame game in videoGames)
+            {
+                if(!developers.Contains(game.Developer))
+                {
+                    developers.Add(game.Developer);
+                    Console.WriteLine(game.Developer);
+                }
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("Enter developer name: ");
+            string developer = Console.ReadLine();
+
+            videoGames.ForEach(game =>
+            {
+                if(game.Developer == developer)
+                {
+                    Console.WriteLine(game);
+                }
+            });
         }
 
-        static void SortRating()
+        static void SortRating(List<VideoGame> videoGames)
         {
+            videoGames.Sort((game1, game2) => game2.Rating.CompareTo(game1.Rating));
 
+            PrintAll(videoGames);
         }
+        
 
-        static void SortYear()
+        static void SortYear(List<VideoGame> videoGames)
         {
+            videoGames.Sort((game1, game2) => game1.ReleaseYear.CompareTo(game2.ReleaseYear));
 
+            PrintAll(videoGames);
         }
 
         static void SortTitle()
@@ -120,12 +148,150 @@ namespace COMPSCI221_Final_Project
 
         }
 
+        static void SaveVideoGameToFile(List<VideoGame> videoGames, string path)
+        {
+            using StreamWriter writer = new StreamWriter(path);
+
+            writer.WriteLine("GameType,Title,Developer,Publisher,ReleaseYear,Genre,Platform,AveragePlaytime,Rating");
+
+            foreach(VideoGame game in videoGames)
+            {
+                writer.WriteLine($"{game.GameType},{game.Title},{game.Developer},{game.Publisher},{game.ReleaseYear},{game.Genre},{game.Platform},{game.AveragePlaytime},{game.Rating}");
+            }
+        }
+
+        static void AddGame(List<VideoGame> videoGames, string path)
+        {
+            Console.WriteLine("Enter Game Type (PC, Console, Handheld):");
+            string gameType = Console.ReadLine(); 
+
+            if(gameType != "PC" && gameType != "Console" && gameType != "Handheld")
+                {
+                Console.WriteLine("Invalid game type\n");
+                return;
+            }
+
+            Console.WriteLine("Enter Title:");
+            string title = Console.ReadLine();
+
+            if(string.IsNullOrWhiteSpace(title))
+            {
+                Console.WriteLine("Title cannot be empty\n");
+                return;
+            }
+
+            Console.WriteLine("Enter Developer:");
+            string developer = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(developer))
+            {
+                Console.WriteLine("Developer cannot be empty\n");
+                return;
+            }
+
+            Console.WriteLine("Enter Publisher:");
+            string publisher = Console.ReadLine();
+
+            if(string.IsNullOrWhiteSpace(publisher))
+            {
+                Console.WriteLine("Publisher cannot be empty\n");
+                return;
+            }
+
+            Console.WriteLine("Enter Release Year:");
+            if(!int.TryParse(Console.ReadLine(), out int releaseYear))
+            {
+                Console.WriteLine("Invalid year");
+            }
+
+            if(releaseYear < 1958 || releaseYear > 2026) 
+            {
+                Console.WriteLine("Release year must be between 1958 and 2026");
+                return;
+            }
+
+            Console.WriteLine("Enter Genre:");
+            string genre = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(genre))
+            {
+                Console.WriteLine("Genre cannot be empty\n");
+                return;
+            }
+
+            Console.WriteLine("EnterPlatform:");
+            string platform = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(platform))
+            {
+                Console.WriteLine("Platform cannot be empty\n");
+                return;
+            }
+
+            Console.WriteLine("Enter Average Playtime (hours):");
+            if(!int.TryParse(Console.ReadLine(), out int averagePlaytime))
+            {
+                Console.WriteLine("Invalid playtime");
+            }
+
+            if(averagePlaytime < 0)
+            {
+                Console.WriteLine("Playtime must be longer than 0 hours");
+            }
+
+            Console.WriteLine("Enter Rating(0 - 5):");
+            if(!double.TryParse(Console.ReadLine(), out double rating)) {
+                Console.WriteLine("Invalid rating");
+            }
+
+            if(rating < 0 || rating > 5)
+            {
+                Console.WriteLine("Rating must be between 0 and 5");
+                return;
+            }
+
+            VideoGame newGame = new VideoGame(gameType, title, developer, publisher, releaseYear, genre, platform, averagePlaytime, rating);
+
+            videoGames.Add(newGame);
+            SaveVideoGameToFile(videoGames, path);
+            Console.WriteLine("Game succesffully added");
+        }
+
+        static void RemoveGame(List<VideoGame> videoGames, string path)
+        {
+            if(videoGames.Count == 0)
+            {
+                Console.WriteLine("There are no games to remove.\n");
+                return;
+            }
+
+            Console.WriteLine("Select a game to remove:\n");
+
+            for(int i = 0; i < videoGames.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {videoGames[i].Title}");
+            }
+
+            Console.WriteLine("\nEnter the number of the game to remove:");
+
+            if(!int.TryParse(Console.ReadLine(), out int choice))
+            {
+                Console.WriteLine("Invalid input.\n");
+                return;
+            }
+
+            VideoGame removedGame = videoGames[choice - 1];
+            videoGames.RemoveAt(choice - 1);
+            SaveVideoGameToFile(videoGames, path);
+            Console.WriteLine($"\n{removedGame.Title} was succesfully removed\n");
+        }
+
         static void Main()
         {
             string path = "Video_Game_Collection.csv";
             List<VideoGame> videoGames = new List<VideoGame>(ReadVideoGamesFromFile(path));
             int input = 0;
-            while (input != 11) //Loop until user inputs to quit
+            while (input != (int)Input.Quit) //Loop until user inputs to quit
             {
                 //Listing out commands
                 Console.WriteLine("Enter the corresponding number to execute the following command:");
@@ -139,7 +305,9 @@ namespace COMPSCI221_Final_Project
                 Console.WriteLine("(8) Sort all video games by title");
                 Console.WriteLine("(9) Print out all video games released on or after given year");
                 Console.WriteLine("(10) Print out all video games given genre");
-                Console.WriteLine("(11) Quit");
+                Console.WriteLine("(11) Add a new game");
+                Console.WriteLine("(12) Remove a game");
+                Console.WriteLine("(13) Quit");
                 Console.WriteLine();
 
                 try
@@ -166,13 +334,13 @@ namespace COMPSCI221_Final_Project
                         PrintHandheld(videoGames);
                         break;
                     case (int)Input.PrintDeveloper: //Command 5
-                        PrintDeveloper();
+                        PrintDeveloper(videoGames);
                         break;
                     case (int)Input.SortRating: //Command 6
-                        SortRating();
+                        SortRating(videoGames);
                         break;
                     case (int)Input.SortYear: //Command 7
-                        SortYear();
+                        SortYear(videoGames);
                         break;
                     case (int)Input.SortTitle: //Command 8
                         SortTitle();
@@ -183,7 +351,13 @@ namespace COMPSCI221_Final_Project
                     case (int)Input.PrintGenre: //Command 10
                         PrintGenre();
                         break;
-                    case (int)Input.Quit: //Command 11
+                    case (int)Input.AddGame: //Command 11
+                        AddGame(videoGames, path);
+                        break;
+                    case (int)Input.RemoveGame: //Command 12
+                        RemoveGame(videoGames, path);
+                        break;
+                    case (int)Input.Quit: //Command 13
                         Console.WriteLine("Goodbye!");
                         break;
                     default:

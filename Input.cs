@@ -12,6 +12,8 @@
         SortTitle,
         PrintYear,
         PrintGenre,
+        AddGame,
+        RemoveGame,
         Quit
     }
 }
