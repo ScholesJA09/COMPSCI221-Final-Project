@@ -291,6 +291,9 @@ namespace COMPSCI221_Final_Project
             string path = "Video_Game_Collection.csv";
             List<VideoGame> videoGames = new List<VideoGame>(ReadVideoGamesFromFile(path));
             int input = 0;
+
+            Console.WriteLine("Welcome to our video game collection!\n");
+
             while (input != (int)Input.Quit) //Loop until user inputs to quit
             {
                 //Listing out commands
