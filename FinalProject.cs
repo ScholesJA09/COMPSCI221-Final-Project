@@ -46,8 +46,27 @@ namespace COMPSCI221_Final_Project
                 string genre = cols[5];
                 string platform = cols[6];
                 int averagePlaytime = int.Parse(cols[7]);
-                double rating = double.Parse(cols[8]);
-                videoGames[i] = new VideoGame(gameType, title, developer, publisher, releaseYear, genre, platform, averagePlaytime, rating);
+
+                //Go to appropriate subclass with correct rating variable
+                switch (gameType)
+                {
+                    case "PC":
+                        int pcRating = int.Parse(cols[8]);
+                        videoGames[i] = new PCGame(title, developer, publisher, releaseYear, genre, platform, averagePlaytime, pcRating);
+                        break;
+
+                    case "Console":
+                        int consoleRating = int.Parse(cols[8]);
+                        videoGames[i] = new ConsoleGame(title, developer, publisher, releaseYear, genre, platform, averagePlaytime, consoleRating);
+                        break;
+
+                    case "Handheld":
+                        double handheldRating = double.Parse(cols[8]);
+                        videoGames[i] = new HandheldGame(title, developer, publisher, releaseYear, genre, platform, averagePlaytime, handheldRating);
+                        break;
+                    default:
+                        throw new Exception($"Unknown game type: {gameType}");
+                }
             }
             return videoGames;
         }
@@ -61,7 +80,7 @@ namespace COMPSCI221_Final_Project
         {
             videoGames.ForEach(game =>
             {
-                if (game.GameType == "PC")
+                if (game is PCGame)
                 {
                     Console.WriteLine(game);
                 }
@@ -72,7 +91,7 @@ namespace COMPSCI221_Final_Project
         {
             videoGames.ForEach(game =>
             {
-                if (game.GameType == "Console")
+                if (game is ConsoleGame)
                 {
                     Console.WriteLine(game);
                 }
@@ -83,7 +102,7 @@ namespace COMPSCI221_Final_Project
         {
             videoGames.ForEach(game =>
             {
-                if (game.GameType == "Handheld")
+                if (game is HandheldGame)
                 {
                     Console.WriteLine(game);
                 }
@@ -120,7 +139,34 @@ namespace COMPSCI221_Final_Project
 
         static void SortRating(List<VideoGame> videoGames)
         {
-            videoGames.Sort((game1, game2) => game2.Rating.CompareTo(game1.Rating));
+            videoGames.Sort((game1, game2) =>
+            {
+                double rating1;
+                double rating2;
+
+                //Get game1 rating
+                if (game1 is HandheldGame)
+                {
+                    rating1 = ((GameRating<double>)game1).Rating;
+                }
+                else
+                {
+                    rating1 = ((GameRating<int>)game1).Rating;
+                }
+
+                //Get game2 rating
+                if (game2 is HandheldGame)
+                {
+                    rating2 = ((GameRating<double>)game1).Rating;
+                }
+                else
+                {
+                    rating2 = ((GameRating<int>)game1).Rating;
+                }
+
+                //Sort
+                return rating2.CompareTo(rating1);
+            });
 
             PrintAll(videoGames);
         }
@@ -156,7 +202,28 @@ namespace COMPSCI221_Final_Project
 
             foreach(VideoGame game in videoGames)
             {
-                writer.WriteLine($"{game.GameType},{game.Title},{game.Developer},{game.Publisher},{game.ReleaseYear},{game.Genre},{game.Platform},{game.AveragePlaytime},{game.Rating}");
+                string gameType = "";
+                string rating = "";
+
+                //Determine gametype and rating to save
+                if (game is PCGame)
+                {
+                    gameType = "PC";
+                    rating = ((GameRating<int>)game).Rating.ToString();
+                }
+                else if (game is ConsoleGame)
+                {
+                    gameType = "Console";
+                    rating = ((GameRating<int>)game).Rating.ToString();
+                }
+                else if (game is HandheldGame)
+                {
+                    gameType = "Handheld";
+                    rating = ((GameRating<double>)game).Rating.ToString();
+                }
+
+
+                writer.WriteLine($"{gameType},{game.Title},{game.Developer},{game.Publisher},{game.ReleaseYear},{game.Genre},{game.Platform},{game.AveragePlaytime},{rating}");
             }
         }
 
@@ -250,7 +317,24 @@ namespace COMPSCI221_Final_Project
                 return;
             }
 
-            VideoGame newGame = new VideoGame(gameType, title, developer, publisher, releaseYear, genre, platform, averagePlaytime, rating);
+            VideoGame newGame = null;
+
+            //Determine gametype and rating to add
+
+            if (gameType == "PC")
+            {
+                newGame = new PCGame(title, developer, publisher, releaseYear, genre, platform, averagePlaytime, (int)rating);
+            }
+
+            else if (gameType == "Console")
+            {
+                newGame = new ConsoleGame(title, developer, publisher, releaseYear, genre, platform, averagePlaytime, (int)rating);
+            }
+
+            else if (gameType == "Handheld")
+            {
+                newGame = new HandheldGame(title, developer, publisher, releaseYear, genre, platform, averagePlaytime, rating);
+            }
 
             videoGames.Add(newGame);
             SaveVideoGameToFile(videoGames, path);
