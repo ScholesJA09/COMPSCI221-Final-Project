@@ -1,8 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Policy;
-using System.Collections.Generic;
 
 namespace COMPSCI221_Final_Project
 {
@@ -179,22 +180,40 @@ namespace COMPSCI221_Final_Project
             PrintAll(videoGames);
         }
 
-        static void SortTitle()
-        {
+		static void SortTitle(List<VideoGame> videoGames) {
+			videoGames.Sort((game1, game2) => game1.Title.CompareTo(game2.Title));
+			PrintAll(videoGames);
+		}
 
-        }
+		static void PrintYear(List<VideoGame> videoGames) {
+			Console.WriteLine("What year would you like?");
+            int year = 0;
+			try {
+				year = int.Parse(Console.ReadLine());
+			}
+			catch (Exception e)
+			{
+				Console.WriteLine($"Please input an integer!\n");
+                return;
+			}
+			videoGames.ForEach(game => {
+				if (game.ReleaseYear >= year) {
+					Console.WriteLine(game);
+				}
+			});
+		}
 
-        static void PrintYear()
-        {
+		static void PrintGenre(List<VideoGame> videoGames) {
+			Console.WriteLine("What genre would you like?");
+			string genre = Console.ReadLine();
+			videoGames.ForEach(game => {
+				if (game.Genre == genre) {
+					Console.WriteLine(game);
+				}
+			});
+		}
 
-        }
-
-        static void PrintGenre()
-        {
-
-        }
-
-        static void SaveVideoGameToFile(List<VideoGame> videoGames, string path)
+		static void SaveVideoGameToFile(List<VideoGame> videoGames, string path)
         {
             using StreamWriter writer = new StreamWriter(path);
 
@@ -370,7 +389,25 @@ namespace COMPSCI221_Final_Project
             Console.WriteLine($"\n{removedGame.Title} was succesfully removed\n");
         }
 
-        static void Main()
+		static void GenerateGames(List<VideoGame> videoGames) {
+			if (videoGames.Count < 5) {
+				Console.WriteLine("Not enough games! Please have at least 5 in the list!\n");
+				return;
+			}
+			Random rand = new Random();
+			int[] list = { -1, -1, -1, -1, -1 };
+			int rand_num = 0;
+			for (int i = 0; i < 5; i++) {
+				rand_num = rand.Next(0, videoGames.Count);
+				while (list.Contains(rand_num)) {
+					rand_num = rand.Next(0, videoGames.Count);
+				}
+				list[i] = rand_num;
+				Console.WriteLine(videoGames[rand_num]);
+			}
+		}
+
+		static void Main()
         {
             string path = "Video_Game_Collection.csv";
             List<VideoGame> videoGames = new List<VideoGame>(ReadVideoGamesFromFile(path));
@@ -394,7 +431,8 @@ namespace COMPSCI221_Final_Project
                 Console.WriteLine("(10) Print out all video games given genre");
                 Console.WriteLine("(11) Add a new game");
                 Console.WriteLine("(12) Remove a game");
-                Console.WriteLine("(13) Quit");
+				Console.WriteLine("(13) Generate a random list of 5 games");
+				Console.WriteLine("(14) Quit");
                 Console.WriteLine();
 
                 try
@@ -430,13 +468,13 @@ namespace COMPSCI221_Final_Project
                         SortYear(videoGames);
                         break;
                     case (int)Input.SortTitle: //Command 8
-                        SortTitle();
+                        SortTitle(videoGames);
                         break;
                     case (int)Input.PrintYear: //Command 9
-                        PrintYear();
+                        PrintYear(videoGames);
                         break;
                     case (int)Input.PrintGenre: //Command 10
-                        PrintGenre();
+                        PrintGenre(videoGames);
                         break;
                     case (int)Input.AddGame: //Command 11
                         AddGame(videoGames, path);
@@ -444,7 +482,10 @@ namespace COMPSCI221_Final_Project
                     case (int)Input.RemoveGame: //Command 12
                         RemoveGame(videoGames, path);
                         break;
-                    case (int)Input.Quit: //Command 13
+                    case (int)Input.GenerateGames: //Command 13
+                        GenerateGames(videoGames);
+                        break;
+                    case (int)Input.Quit: //Command 14
                         Console.WriteLine("Goodbye!");
                         break;
                     default:

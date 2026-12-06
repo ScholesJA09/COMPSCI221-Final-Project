@@ -14,6 +14,7 @@
         PrintGenre,
         AddGame,
         RemoveGame,
+        GenerateGames,
         Quit
     }
 }
