@@ -305,7 +305,7 @@ namespace COMPSCI221_Final_Project
                 return;
             }
 
-            Console.WriteLine("EnterPlatform:");
+            Console.WriteLine("Enter Platform:");
             string platform = Console.ReadLine();
 
             if (string.IsNullOrWhiteSpace(platform))
@@ -325,14 +325,14 @@ namespace COMPSCI221_Final_Project
                 Console.WriteLine("Playtime must be longer than 0 hours");
             }
 
-            Console.WriteLine("Enter Rating(0 - 5):");
+            Console.WriteLine("Enter Rating(0 - 100 for PC & Console, 0.0 - 5.0  for Handheld):");
             if(!double.TryParse(Console.ReadLine(), out double rating)) {
                 Console.WriteLine("Invalid rating");
             }
 
-            if(rating < 0 || rating > 5)
+            if(rating < 0 || rating > 100)
             {
-                Console.WriteLine("Rating must be between 0 and 5");
+                Console.WriteLine("Rating must at least be between 0 and 100");
                 return;
             }
 
@@ -357,7 +357,7 @@ namespace COMPSCI221_Final_Project
 
             videoGames.Add(newGame);
             SaveVideoGameToFile(videoGames, path);
-            Console.WriteLine("Game succesffully added");
+            Console.WriteLine("Game succesffully added!\n");
         }
 
         static void RemoveGame(List<VideoGame> videoGames, string path)
