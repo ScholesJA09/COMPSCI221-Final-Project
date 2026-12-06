@@ -158,11 +158,11 @@ namespace COMPSCI221_Final_Project
                 //Get game2 rating
                 if (game2 is HandheldGame)
                 {
-                    rating2 = ((GameRating<double>)game1).Rating;
+                    rating2 = ((GameRating<double>)game2).Rating;
                 }
                 else
                 {
-                    rating2 = ((GameRating<int>)game1).Rating;
+                    rating2 = ((GameRating<int>)game2).Rating;
                 }
 
                 //Sort
